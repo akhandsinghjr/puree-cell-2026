@@ -321,16 +321,19 @@ export function App() {
                     setSelectedCategory('All');
                     setSearchQuery('');
                   }}
-                  className={`group flex items-center gap-2.5 rounded-2xl border px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+                  className={`group flex items-center gap-2.5 rounded-2xl border px-3.5 py-2 text-sm font-semibold transition-all cursor-pointer ${
                     isActive
                       ? 'border-transparent text-[#08080A] shadow-lg'
                       : 'border-white/[0.08] bg-[#111114] text-zinc-300 hover:border-white/20 hover:text-white'
                   }`}
                   style={isActive ? { backgroundColor: m.accent } : undefined}
                 >
-                  <span
-                    className={`h-2 w-2 rounded-full ${isActive ? 'bg-[#08080A]' : ''}`}
-                    style={!isActive ? { backgroundColor: m.accent } : undefined}
+                  <img
+                    src={m.avatar}
+                    alt={m.name}
+                    className={`h-6 w-6 rounded-full object-cover object-top ring-1 ${
+                      isActive ? 'ring-[#08080A]/40' : 'ring-white/20'
+                    }`}
                   />
                   <span className="font-display font-bold">{m.name}</span>
                   <span
@@ -378,24 +381,39 @@ export function App() {
                   style={{ backgroundColor: `${activeMember.accent}20` }}
                 />
                 <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className="rounded-full px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#08080A]"
-                        style={{ backgroundColor: activeMember.accent }}
-                      >
-                        {activeMemberStats.archetype.badge}
-                      </span>
-                      <span className="font-mono text-xs text-zinc-400">
-                        {activeMemberStats.total} Resolutions · {activeMemberStats.verdict}
-                      </span>
+                  <div className="flex items-center gap-4 sm:gap-5">
+                    <div
+                      className="h-20 w-20 sm:h-24 sm:w-24 shrink-0 overflow-hidden rounded-2xl border-2 shadow-lg"
+                      style={{
+                        borderColor: activeMember.accent,
+                        boxShadow: `0 0 28px ${activeMember.accent}28`,
+                      }}
+                    >
+                      <img
+                        src={activeMember.avatar}
+                        alt={activeMember.name}
+                        className="h-full w-full object-cover object-top"
+                      />
                     </div>
-                    <h1 className="mt-3 font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
-                      {activeMember.name}&rsquo;s 2026
-                    </h1>
-                    <p className="mt-1.5 text-sm sm:text-base text-zinc-400">
-                      {activeMember.tagline}
-                    </p>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className="rounded-full px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#08080A]"
+                          style={{ backgroundColor: activeMember.accent }}
+                        >
+                          {activeMemberStats.archetype.badge}
+                        </span>
+                        <span className="font-mono text-xs text-zinc-400">
+                          {activeMemberStats.total} Resolutions · {activeMemberStats.verdict}
+                        </span>
+                      </div>
+                      <h1 className="mt-2.5 font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+                        {activeMember.name}&rsquo;s 2026
+                      </h1>
+                      <p className="mt-1 text-sm sm:text-base text-zinc-400">
+                        {activeMember.tagline}
+                      </p>
+                    </div>
                   </div>
 
                   {/* Stats + Personal Wrapped Button */}

@@ -70,6 +70,7 @@ export interface MemberProfile {
   id: MemberId;
   name: string;
   handle: string;
+  avatar: string;
   tagline: string;
   accent: string;
   accentMuted: string;

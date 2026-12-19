@@ -13,6 +13,7 @@ export const ALL_CATEGORIES: Category[] = [
 export interface MemberStats {
   memberId: MemberId;
   name: string;
+  avatar: string;
   accent: string;
   total: number;
   completed: number;
@@ -126,6 +127,7 @@ export function computeMemberStats(member: MemberProfile): MemberStats {
   return {
     memberId: member.id,
     name: member.name,
+    avatar: member.avatar,
     accent: member.accent,
     total,
     completed,

@@ -332,6 +332,22 @@ function renderMemberSlide(
           <motion.div
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.05 }}
+            className="mx-auto mb-5 h-28 w-28 sm:h-32 sm:w-32 overflow-hidden rounded-full border-[3px] shadow-2xl"
+            style={{
+              borderColor: member.accent,
+              boxShadow: `0 0 40px ${member.accent}45`,
+            }}
+          >
+            <img
+              src={member.avatar}
+              alt={member.name}
+              className="h-full w-full object-cover object-top"
+            />
+          </motion.div>
+          <motion.div
+            initial={{ scale: 0.85, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.1 }}
             className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-widest"
             style={{
@@ -677,13 +693,22 @@ function renderMemberSlide(
                 <span style={{ color: member.accent }}>WRAPPED</span>
               </div>
 
-              <div className="mt-5 flex items-end justify-between">
-                <div>
-                  <h3 className="font-display text-4xl font-extrabold tracking-tight text-white">
-                    {member.name}
-                  </h3>
-                  <div className="mt-1 font-mono text-xs text-zinc-400">
-                    {stats.archetype.title}
+              <div className="mt-5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3.5">
+                  <img
+                    src={member.avatar}
+                    alt={member.name}
+                    crossOrigin="anonymous"
+                    className="h-14 w-14 rounded-2xl object-cover object-top border-2"
+                    style={{ borderColor: member.accent }}
+                  />
+                  <div>
+                    <h3 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                      {member.name}
+                    </h3>
+                    <div className="mt-0.5 font-mono text-xs text-zinc-400">
+                      {stats.archetype.title}
+                    </div>
                   </div>
                 </div>
                 <div
@@ -777,6 +802,20 @@ function renderGroupSlide(
     case 0:
       return (
         <div className="text-center">
+          <div className="mb-6 flex items-center justify-center -space-x-3">
+            {MEMBER_ORDER.map((id) => {
+              const m = state.members[id];
+              return (
+                <img
+                  key={id}
+                  src={m.avatar}
+                  alt={m.name}
+                  className="h-16 w-16 sm:h-20 sm:w-20 rounded-full object-cover object-top border-2 shadow-xl"
+                  style={{ borderColor: m.accent }}
+                />
+              );
+            })}
+          </div>
           <div className="inline-flex items-center gap-2 rounded-full border border-[#FF3B5C]/40 bg-[#FF3B5C]/15 px-4 py-1.5 font-mono text-xs font-bold uppercase tracking-widest text-[#FF7A91]">
             <Sparkles className="h-3.5 w-3.5" /> Official Year-End Archive
           </div>
@@ -847,6 +886,12 @@ function renderGroupSlide(
                     <span className="font-mono text-lg font-extrabold text-zinc-500">
                       #{idx + 1}
                     </span>
+                    <img
+                      src={m.avatar}
+                      alt={m.name}
+                      className="h-10 w-10 rounded-full object-cover object-top border"
+                      style={{ borderColor: m.accent }}
+                    />
                     <div>
                       <div className="font-display text-xl font-bold text-white">{m.name}</div>
                       <div className="font-mono text-xs text-zinc-400">{m.archetype.title}</div>
@@ -946,18 +991,26 @@ function renderGroupSlide(
             ].map((item) => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-white/10 bg-black/45 p-4"
+                className="flex items-center gap-3.5 rounded-2xl border border-white/10 bg-black/45 p-4"
               >
-                <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                  {item.title}
+                <img
+                  src={item.winner.avatar}
+                  alt={item.winner.name}
+                  className="h-12 w-12 shrink-0 rounded-xl object-cover object-top border"
+                  style={{ borderColor: item.winner.accent }}
+                />
+                <div className="min-w-0">
+                  <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+                    {item.title}
+                  </div>
+                  <div
+                    className="mt-0.5 font-display text-2xl font-extrabold"
+                    style={{ color: item.winner.accent }}
+                  >
+                    {item.winner.name}
+                  </div>
+                  <div className="mt-0.5 font-mono text-xs text-zinc-400">{item.detail}</div>
                 </div>
-                <div
-                  className="mt-1 font-display text-2xl font-extrabold"
-                  style={{ color: item.winner.accent }}
-                >
-                  {item.winner.name}
-                </div>
-                <div className="mt-1 font-mono text-xs text-zinc-400">{item.detail}</div>
               </div>
             ))}
           </div>
@@ -985,10 +1038,18 @@ function renderGroupSlide(
                   key={id}
                   className="rounded-2xl border border-white/10 bg-black/45 p-4"
                 >
-                  <div className="font-display text-lg font-bold" style={{ color: m.accent }}>
-                    {m.name}
+                  <div className="flex items-center gap-2.5">
+                    <img
+                      src={m.avatar}
+                      alt={m.name}
+                      className="h-8 w-8 rounded-full object-cover object-top border"
+                      style={{ borderColor: m.accent }}
+                    />
+                    <div className="font-display text-lg font-bold" style={{ color: m.accent }}>
+                      {m.name}
+                    </div>
                   </div>
-                  <p className="mt-2 text-sm text-zinc-200">&ldquo;{quote}&rdquo;</p>
+                  <p className="mt-2.5 text-sm text-zinc-200">&ldquo;{quote}&rdquo;</p>
                 </div>
               );
             })}
@@ -1016,9 +1077,11 @@ function renderGroupSlide(
                   key={id}
                   className="flex items-start gap-3 rounded-2xl border border-white/10 bg-black/45 p-4"
                 >
-                  <span
-                    className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: m.accent }}
+                  <img
+                    src={m.avatar}
+                    alt={m.name}
+                    className="h-9 w-9 shrink-0 rounded-full object-cover object-top border"
+                    style={{ borderColor: m.accent }}
                   />
                   <div>
                     <span className="font-display text-sm font-bold" style={{ color: m.accent }}>
@@ -1072,6 +1135,13 @@ function renderGroupSlide(
                   >
                     <div className="flex items-center gap-2.5">
                       <span className="font-mono text-xs font-bold text-zinc-500">#{idx + 1}</span>
+                      <img
+                        src={m.avatar}
+                        alt={m.name}
+                        crossOrigin="anonymous"
+                        className="h-7 w-7 rounded-full object-cover object-top border"
+                        style={{ borderColor: m.accent }}
+                      />
                       <span className="font-display text-sm font-bold text-white">{m.name}</span>
                       <span className="font-mono text-[10px] text-zinc-400">
                         · {m.archetype.badge}

@@ -25,8 +25,21 @@ export const GroupBoard: React.FC<GroupBoardProps> = ({
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#FF3B5C]/15 blur-3xl" />
         <div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#FF3B5C]/30 bg-[#FF3B5C]/10 px-3 py-1 font-mono text-xs uppercase tracking-widest text-[#FF6B84]">
-              Puree Cell // 2026 Combined Scoreboard
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex -space-x-2.5">
+                {group.memberStats.map((m) => (
+                  <img
+                    key={m.memberId}
+                    src={m.avatar}
+                    alt={m.name}
+                    className="h-9 w-9 rounded-full object-cover object-top ring-2 ring-[#111114]"
+                    style={{ borderColor: m.accent }}
+                  />
+                ))}
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#FF3B5C]/30 bg-[#FF3B5C]/10 px-3 py-1 font-mono text-xs uppercase tracking-widest text-[#FF6B84]">
+                Puree Cell // 2026 Combined Scoreboard
+              </div>
             </div>
             <h2 className="mt-3 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
               4 Friends. {group.totalResolutions} Resolutions. {group.groupScore}% Done.
@@ -67,13 +80,25 @@ export const GroupBoard: React.FC<GroupBoardProps> = ({
                 </span>
               </div>
 
-              <div className="mt-3 flex items-baseline justify-between">
-                <h3 className="font-display text-2xl font-extrabold text-white">{m.name}</h3>
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <img
+                    src={m.avatar}
+                    alt={m.name}
+                    className="h-12 w-12 rounded-2xl object-cover object-top ring-2"
+                    style={{ '--tw-ring-color': m.accent } as React.CSSProperties}
+                  />
+                  <div>
+                    <h3 className="font-display text-2xl font-extrabold leading-tight text-white">
+                      {m.name}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-zinc-400">{m.verdict}</p>
+                  </div>
+                </div>
                 <span className="font-mono text-2xl font-bold" style={{ color: m.accent }}>
                   {m.score}%
                 </span>
               </div>
-              <p className="mt-1 text-xs text-zinc-400">{m.verdict}</p>
 
               {/* Progress bar */}
               <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
@@ -204,18 +229,25 @@ export const GroupBoard: React.FC<GroupBoardProps> = ({
           ].map((award) => (
             <div
               key={award.label}
-              className="rounded-2xl border border-white/[0.06] bg-black/30 p-4"
+              className="flex items-center gap-3 rounded-2xl border border-white/[0.06] bg-black/30 p-4"
             >
-              <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
-                {award.label}
+              <img
+                src={award.winner.avatar}
+                alt={award.winner.name}
+                className="h-11 w-11 shrink-0 rounded-xl object-cover object-top ring-1 ring-white/15"
+              />
+              <div className="min-w-0">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                  {award.label}
+                </div>
+                <div
+                  className="mt-0.5 truncate font-display text-lg font-bold"
+                  style={{ color: award.winner.accent }}
+                >
+                  {award.winner.name}
+                </div>
+                <div className="font-mono text-[11px] text-zinc-400">{award.stat}</div>
               </div>
-              <div
-                className="mt-1.5 font-display text-xl font-bold"
-                style={{ color: award.winner.accent }}
-              >
-                {award.winner.name}
-              </div>
-              <div className="mt-1 font-mono text-xs text-zinc-400">{award.stat}</div>
             </div>
           ))}
         </div>
