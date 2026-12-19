@@ -342,7 +342,7 @@ function renderMemberSlide(
             <img
               src={member.avatar}
               alt={member.name}
-              className="h-full w-full object-cover object-top"
+              className="h-full w-full object-cover object-bottom"
             />
           </motion.div>
           <motion.div
@@ -699,7 +699,7 @@ function renderMemberSlide(
                     src={member.avatar}
                     alt={member.name}
                     crossOrigin="anonymous"
-                    className="h-14 w-14 rounded-2xl object-cover object-top border-2"
+                    className="h-14 w-14 rounded-2xl object-cover object-bottom border-2"
                     style={{ borderColor: member.accent }}
                   />
                   <div>
@@ -810,7 +810,7 @@ function renderGroupSlide(
                   key={id}
                   src={m.avatar}
                   alt={m.name}
-                  className="h-16 w-16 sm:h-20 sm:w-20 rounded-full object-cover object-top border-2 shadow-xl"
+                  className="h-16 w-16 sm:h-20 sm:w-20 rounded-full object-cover object-bottom border-2 shadow-xl"
                   style={{ borderColor: m.accent }}
                 />
               );
@@ -889,7 +889,7 @@ function renderGroupSlide(
                     <img
                       src={m.avatar}
                       alt={m.name}
-                      className="h-10 w-10 rounded-full object-cover object-top border"
+                      className="h-10 w-10 rounded-full object-cover object-bottom border"
                       style={{ borderColor: m.accent }}
                     />
                     <div>
@@ -996,7 +996,7 @@ function renderGroupSlide(
                 <img
                   src={item.winner.avatar}
                   alt={item.winner.name}
-                  className="h-12 w-12 shrink-0 rounded-xl object-cover object-top border"
+                  className="h-12 w-12 shrink-0 rounded-xl object-cover object-bottom border"
                   style={{ borderColor: item.winner.accent }}
                 />
                 <div className="min-w-0">
@@ -1042,7 +1042,7 @@ function renderGroupSlide(
                     <img
                       src={m.avatar}
                       alt={m.name}
-                      className="h-8 w-8 rounded-full object-cover object-top border"
+                      className="h-8 w-8 rounded-full object-cover object-bottom border"
                       style={{ borderColor: m.accent }}
                     />
                     <div className="font-display text-lg font-bold" style={{ color: m.accent }}>
@@ -1080,7 +1080,7 @@ function renderGroupSlide(
                   <img
                     src={m.avatar}
                     alt={m.name}
-                    className="h-9 w-9 shrink-0 rounded-full object-cover object-top border"
+                    className="h-9 w-9 shrink-0 rounded-full object-cover object-bottom border"
                     style={{ borderColor: m.accent }}
                   />
                   <div>
@@ -1139,7 +1139,7 @@ function renderGroupSlide(
                         src={m.avatar}
                         alt={m.name}
                         crossOrigin="anonymous"
-                        className="h-7 w-7 rounded-full object-cover object-top border"
+                        className="h-7 w-7 rounded-full object-cover object-bottom border"
                         style={{ borderColor: m.accent }}
                       />
                       <span className="font-display text-sm font-bold text-white">{m.name}</span>

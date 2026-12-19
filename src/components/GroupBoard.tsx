@@ -32,7 +32,7 @@ export const GroupBoard: React.FC<GroupBoardProps> = ({
                     key={m.memberId}
                     src={m.avatar}
                     alt={m.name}
-                    className="h-9 w-9 rounded-full object-cover object-top ring-2 ring-[#111114]"
+                    className="h-9 w-9 rounded-full object-cover object-bottom ring-2 ring-[#111114]"
                     style={{ borderColor: m.accent }}
                   />
                 ))}
@@ -85,7 +85,7 @@ export const GroupBoard: React.FC<GroupBoardProps> = ({
                   <img
                     src={m.avatar}
                     alt={m.name}
-                    className="h-12 w-12 rounded-2xl object-cover object-top ring-2"
+                    className="h-12 w-12 rounded-2xl object-cover object-bottom ring-2"
                     style={{ '--tw-ring-color': m.accent } as React.CSSProperties}
                   />
                   <div>
@@ -234,7 +234,7 @@ export const GroupBoard: React.FC<GroupBoardProps> = ({
               <img
                 src={award.winner.avatar}
                 alt={award.winner.name}
-                className="h-11 w-11 shrink-0 rounded-xl object-cover object-top ring-1 ring-white/15"
+                className="h-11 w-11 shrink-0 rounded-xl object-cover object-bottom ring-1 ring-white/15"
               />
               <div className="min-w-0">
                 <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">

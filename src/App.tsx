@@ -331,7 +331,7 @@ export function App() {
                   <img
                     src={m.avatar}
                     alt={m.name}
-                    className={`h-6 w-6 rounded-full object-cover object-top ring-1 ${
+                    className={`h-6 w-6 rounded-full object-cover object-bottom ring-1 ${
                       isActive ? 'ring-[#08080A]/40' : 'ring-white/20'
                     }`}
                   />
@@ -392,7 +392,7 @@ export function App() {
                       <img
                         src={activeMember.avatar}
                         alt={activeMember.name}
-                        className="h-full w-full object-cover object-top"
+                        className="h-full w-full object-cover object-bottom"
                       />
                     </div>
                     <div>
