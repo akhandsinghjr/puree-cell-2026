@@ -362,17 +362,17 @@ export const ResolutionCard: React.FC<ResolutionCardProps> = ({
         {/* Numeric Counter OR Progress Slider */}
         <div className="mt-3.5 flex flex-wrap items-center gap-3">
           {resolution.metric ? (
-            <div className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-black/30 px-3 py-2">
-              <span className="font-mono text-xs text-zinc-400">
+            <div className="flex w-full flex-wrap items-center justify-between gap-2.5 rounded-xl border border-white/[0.06] bg-black/30 px-3 py-2">
+              <span className="font-mono text-[11px] sm:text-xs text-zinc-400">
                 {resolution.metric.isExactTarget ? 'Current vs Target' : 'Logged Progress'}
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
                   onClick={() =>
                     handleMetricChange(resolution.metric!.current - (resolution.metric!.step || 1))
                   }
-                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-300 transition hover:bg-white/10 cursor-pointer"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-300 transition hover:bg-white/10 cursor-pointer"
                   aria-label="Decrease"
                 >
                   <Minus className="h-3.5 w-3.5" />
@@ -383,14 +383,14 @@ export const ResolutionCard: React.FC<ResolutionCardProps> = ({
                   min={0}
                   value={resolution.metric.current}
                   onChange={(e) => handleMetricChange(parseFloat(e.target.value) || 0)}
-                  className="w-20 rounded-lg border border-white/10 bg-[#0A0A0C] px-2 py-1 text-center font-mono text-sm font-semibold text-white outline-none focus:border-white/30"
+                  className="w-16 sm:w-20 rounded-lg border border-white/10 bg-[#0A0A0C] px-1.5 py-1 text-center font-mono text-sm font-semibold text-white outline-none focus:border-white/30"
                 />
                 <button
                   type="button"
                   onClick={() =>
                     handleMetricChange(resolution.metric!.current + (resolution.metric!.step || 1))
                   }
-                  className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-300 transition hover:bg-white/10 cursor-pointer"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-300 transition hover:bg-white/10 cursor-pointer"
                   aria-label="Increase"
                 >
                   <Plus className="h-3.5 w-3.5" />

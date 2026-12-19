@@ -44,6 +44,7 @@ export const WrappedExperience: React.FC<WrappedExperienceProps> = ({
   const [paused, setPaused] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const posterRef = useRef<HTMLDivElement>(null);
+  const touchStartXRef = useRef<number | null>(null);
 
   const isGroup = target.type === 'group';
   const member = !isGroup ? state.members[target.memberId] : null;
@@ -142,8 +143,19 @@ export const WrappedExperience: React.FC<WrappedExperienceProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#08080A] text-white select-none"
+      className="fixed inset-0 z-50 flex h-[100dvh] flex-col overflow-hidden bg-[#08080A] text-white select-none"
       style={{ backgroundImage: slideBg }}
+      onTouchStart={(e) => {
+        touchStartXRef.current = e.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(e) => {
+        if (touchStartXRef.current === null) return;
+        const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+        const delta = endX - touchStartXRef.current;
+        touchStartXRef.current = null;
+        if (delta < -50) goNext();
+        else if (delta > 50) goPrev();
+      }}
     >
       {/* Subtle geometric grid overlay */}
       <div className="wrapped-grid pointer-events-none absolute inset-0 opacity-60" />
@@ -215,8 +227,8 @@ export const WrappedExperience: React.FC<WrappedExperienceProps> = ({
       </div>
 
       {/* Main Slide Canvas */}
-      <div className="relative z-10 flex flex-1 items-center justify-center overflow-y-auto px-4 py-6 sm:px-8">
-        <div className="w-full max-w-2xl">
+      <div className="relative z-10 flex flex-1 overflow-y-auto px-4 py-4 sm:px-8 sm:py-6">
+        <div className="m-auto w-full max-w-2xl">
           <AnimatePresence mode="wait">
             <motion.div
               key={`${isGroup ? 'group' : member!.id}-${slideIndex}`}
@@ -249,13 +261,13 @@ export const WrappedExperience: React.FC<WrappedExperienceProps> = ({
       </div>
 
       {/* Bottom Controls + Quick Switcher */}
-      <div className="relative z-20 mx-auto flex w-full max-w-3xl flex-wrap items-center justify-between gap-3 px-4 pb-5 sm:px-6 sm:pb-6">
+      <div className="relative z-20 mx-auto flex w-full max-w-3xl items-center justify-between gap-2 px-4 pb-4 pt-2 sm:px-6 sm:pb-6">
         {/* Quick switch between Group & Friends */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="no-scrollbar flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto py-0.5">
           <button
             type="button"
             onClick={() => onSwitchTarget({ type: 'group' })}
-            className={`rounded-full px-3 py-1 font-mono text-[11px] font-semibold transition cursor-pointer ${
+            className={`shrink-0 rounded-full px-3 py-1.5 font-mono text-[11px] font-semibold transition cursor-pointer ${
               isGroup
                 ? 'bg-[#FF3B5C] text-white'
                 : 'border border-white/10 bg-white/[0.04] text-zinc-400 hover:text-white'
@@ -271,7 +283,7 @@ export const WrappedExperience: React.FC<WrappedExperienceProps> = ({
                 key={id}
                 type="button"
                 onClick={() => onSwitchTarget({ type: 'member', memberId: id })}
-                className={`rounded-full px-3 py-1 font-mono text-[11px] font-semibold transition cursor-pointer ${
+                className={`shrink-0 rounded-full px-3 py-1.5 font-mono text-[11px] font-semibold transition cursor-pointer ${
                   active
                     ? 'text-[#08080A]'
                     : 'border border-white/10 bg-white/[0.04] text-zinc-400 hover:text-white'
@@ -285,7 +297,7 @@ export const WrappedExperience: React.FC<WrappedExperienceProps> = ({
         </div>
 
         {/* Prev / Next */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <span className="mr-1 font-mono text-xs text-zinc-500">
             {slideIndex + 1} / {totalSlides}
           </span>

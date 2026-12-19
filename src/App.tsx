@@ -213,49 +213,49 @@ export function App() {
   return (
     <div className="grain-overlay min-h-screen bg-[#08080A] text-[#F4F4F0]">
       {/* Sticky Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#08080A]/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#08080A] font-display text-sm font-extrabold">
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#08080A]/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-4 px-3.5 py-3 sm:px-6 sm:py-3.5">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#08080A] font-display text-xs sm:text-sm font-extrabold">
               PC
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-display text-base font-extrabold tracking-tight text-white">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <span className="truncate font-display text-sm sm:text-base font-extrabold tracking-tight text-white">
                   PUREE CELL
                 </span>
-                <span className="rounded-md border border-white/15 bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] font-bold text-zinc-300">
+                <span className="shrink-0 rounded-md border border-white/15 bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] font-bold text-zinc-300">
                   2026
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 font-mono text-[11px] text-zinc-500">
+              <div className="flex items-center gap-1.5 truncate font-mono text-[10px] sm:text-[11px] text-zinc-500">
                 {syncMode === 'cloud-server' || syncMode === 'cloud-direct' ? (
                   <>
-                    <Cloud className="h-3 w-3 text-emerald-400" />
-                    <span className="text-emerald-400/90">
+                    <Cloud className="h-3 w-3 shrink-0 text-emerald-400" />
+                    <span className="truncate text-emerald-400/90">
                       {savingStatus === 'saving'
-                        ? 'Syncing to cloud...'
+                        ? 'Syncing...'
                         : savingStatus === 'saved'
-                          ? 'Saved to Upstash Cloud'
-                          : 'Cloud Synced (Permanent)'}
+                          ? 'Saved to Cloud'
+                          : 'Cloud Synced'}
                     </span>
                   </>
                 ) : syncMode === 'server' ? (
                   <>
-                    <Cloud className="h-3 w-3 text-sky-400" />
-                    <span>
+                    <Cloud className="h-3 w-3 shrink-0 text-sky-400" />
+                    <span className="truncate">
                       {savingStatus === 'saving'
                         ? 'Syncing...'
                         : savingStatus === 'saved'
-                          ? 'Saved to server disk'
-                          : 'Server disk mode'}
+                          ? 'Saved to server'
+                          : 'Server mode'}
                     </span>
                   </>
                 ) : (
                   <>
-                    <HardDrive className="h-3 w-3 text-amber-400" />
-                    <span>
-                      {savingStatus === 'saved' ? 'Saved locally' : 'Local mode · Share via Sync'}
+                    <HardDrive className="h-3 w-3 shrink-0 text-amber-400" />
+                    <span className="truncate">
+                      {savingStatus === 'saved' ? 'Saved locally' : 'Local mode'}
                     </span>
                   </>
                 )}
@@ -263,14 +263,14 @@ export function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {syncMode !== 'local' && (
               <button
                 type="button"
                 onClick={handleRefresh}
                 disabled={refreshing}
                 title="Pull latest updates from friends"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] p-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 cursor-pointer"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-zinc-200 transition hover:bg-white/10 cursor-pointer"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
               </button>
@@ -279,7 +279,8 @@ export function App() {
             <button
               type="button"
               onClick={() => setSyncModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 cursor-pointer"
+              title="Sync / Share"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 sm:px-3 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 cursor-pointer"
             >
               <Share2 className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Sync / Share</span>
@@ -294,20 +295,21 @@ export function App() {
                     : { type: 'member', memberId: activeTab }
                 )
               }
-              className="inline-flex items-center gap-2 rounded-xl bg-[#FF3B5C] px-3.5 py-2 font-display text-xs sm:text-sm font-bold text-white shadow-lg shadow-[#FF3B5C]/20 transition hover:bg-[#FF2449] cursor-pointer"
+              className="inline-flex h-9 items-center gap-1.5 sm:gap-2 rounded-xl bg-[#FF3B5C] px-3 sm:px-3.5 font-display text-xs sm:text-sm font-bold text-white shadow-lg shadow-[#FF3B5C]/20 transition hover:bg-[#FF2449] cursor-pointer"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
-              <span>2026 Wrapped</span>
+              <span className="sm:hidden">Wrapped</span>
+              <span className="hidden sm:inline">2026 Wrapped</span>
             </button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+      <main className="mx-auto max-w-6xl px-3.5 py-5 sm:px-6 sm:py-10">
         {/* Member Switcher + Group Board Tabs */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="mb-6 sm:mb-8">
+          <div className="no-scrollbar -mx-3.5 flex flex-nowrap items-center gap-2 overflow-x-auto px-3.5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             {MEMBER_ORDER.map((id) => {
               const m = state.members[id];
               const mStats = groupStats.memberStats.find((s) => s.memberId === id)!;
@@ -321,7 +323,7 @@ export function App() {
                     setSelectedCategory('All');
                     setSearchQuery('');
                   }}
-                  className={`group flex items-center gap-2.5 rounded-2xl border px-3.5 py-2 text-sm font-semibold transition-all cursor-pointer ${
+                  className={`group flex shrink-0 items-center gap-2 rounded-2xl border px-3 py-2 sm:px-3.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                     isActive
                       ? 'border-transparent text-[#08080A] shadow-lg'
                       : 'border-white/[0.08] bg-[#111114] text-zinc-300 hover:border-white/20 hover:text-white'
@@ -337,7 +339,7 @@ export function App() {
                   />
                   <span className="font-display font-bold">{m.name}</span>
                   <span
-                    className={`font-mono text-xs ${
+                    className={`font-mono text-[11px] sm:text-xs ${
                       isActive ? 'text-[#08080A]/75 font-bold' : 'text-zinc-500'
                     }`}
                   >
@@ -350,7 +352,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setActiveTab('group')}
-              className={`flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
+              className={`flex shrink-0 items-center gap-2 rounded-2xl border px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                 activeTab === 'group'
                   ? 'border-[#FF3B5C]/40 bg-[#FF3B5C] text-white shadow-lg shadow-[#FF3B5C]/20'
                   : 'border-white/[0.08] bg-[#111114] text-zinc-300 hover:border-white/20 hover:text-white'
@@ -417,11 +419,11 @@ export function App() {
                   </div>
 
                   {/* Stats + Personal Wrapped Button */}
-                  <div className="flex flex-wrap items-center gap-4">
-                    <div className="flex items-center gap-5 rounded-2xl border border-white/[0.08] bg-black/40 px-5 py-3.5">
+                  <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-4">
+                    <div className="grid grid-cols-4 gap-2 rounded-2xl border border-white/[0.08] bg-black/40 px-3 py-3 text-center sm:flex sm:items-center sm:gap-5 sm:px-5 sm:py-3.5 sm:text-left">
                       <div>
                         <div
-                          className="font-display text-3xl font-extrabold leading-none"
+                          className="font-display text-2xl sm:text-3xl font-extrabold leading-none"
                           style={{ color: activeMember.accent }}
                         >
                           {activeMemberStats.score}%
@@ -430,9 +432,9 @@ export function App() {
                           Overall
                         </div>
                       </div>
-                      <div className="h-8 w-px bg-white/10" />
+                      <div className="hidden h-8 w-px bg-white/10 sm:block" />
                       <div>
-                        <div className="font-mono text-xl font-bold text-emerald-400">
+                        <div className="font-mono text-lg sm:text-xl font-bold text-emerald-400">
                           {activeMemberStats.completed}
                         </div>
                         <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
@@ -440,7 +442,7 @@ export function App() {
                         </div>
                       </div>
                       <div>
-                        <div className="font-mono text-xl font-bold text-amber-400">
+                        <div className="font-mono text-lg sm:text-xl font-bold text-amber-400">
                           {activeMemberStats.inProgress}
                         </div>
                         <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
@@ -448,7 +450,7 @@ export function App() {
                         </div>
                       </div>
                       <div>
-                        <div className="font-mono text-xl font-bold text-rose-400">
+                        <div className="font-mono text-lg sm:text-xl font-bold text-rose-400">
                           {activeMemberStats.cooked}
                         </div>
                         <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
@@ -462,7 +464,7 @@ export function App() {
                       onClick={() =>
                         setWrappedTarget({ type: 'member', memberId: activeMember.id })
                       }
-                      className="inline-flex items-center gap-2 rounded-2xl px-5 py-4 font-display text-sm font-bold text-[#08080A] shadow-lg transition hover:scale-[1.02] hover:brightness-110 active:scale-[0.99] cursor-pointer"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 sm:w-auto sm:py-4 font-display text-sm font-bold text-[#08080A] shadow-lg transition hover:scale-[1.02] hover:brightness-110 active:scale-[0.99] cursor-pointer"
                       style={{ backgroundColor: activeMember.accent }}
                     >
                       <Play className="h-4 w-4 fill-current" />
@@ -474,7 +476,7 @@ export function App() {
 
               {/* Filter Bar + Add Bonus W */}
               <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="no-scrollbar -mx-3.5 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-3.5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
                   {(['All', ...ALL_CATEGORIES] as const).map((cat) => {
                     const active = selectedCategory === cat;
                     return (
@@ -482,7 +484,7 @@ export function App() {
                         key={cat}
                         type="button"
                         onClick={() => setSelectedCategory(cat)}
-                        className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                        className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
                           active
                             ? 'border-white/25 bg-white text-[#08080A] font-semibold'
                             : 'border-white/[0.07] bg-[#111114] text-zinc-400 hover:border-white/15 hover:text-zinc-200'
