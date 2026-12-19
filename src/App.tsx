@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Cloud,
+  Film,
   HardDrive,
   LayoutGrid,
   Play,
@@ -24,10 +25,11 @@ import {
 import { ResolutionCard } from './components/ResolutionCard';
 import { MemberReflections } from './components/MemberReflections';
 import { GroupBoard } from './components/GroupBoard';
+import { MemoriesReel } from './components/MemoriesReel';
 import { SyncModal } from './components/SyncModal';
 import { WrappedExperience, WrappedTarget } from './components/WrappedExperience';
 
-type ActiveTab = MemberId | 'group';
+type ActiveTab = MemberId | 'group' | 'memories';
 
 export function App() {
   const [state, setState] = useState<AppState>(() => createInitialState());
@@ -193,7 +195,8 @@ export function App() {
   };
 
   const groupStats = useMemo(() => computeGroupStats(state), [state]);
-  const activeMember = activeTab !== 'group' ? state.members[activeTab] : null;
+  const activeMember =
+    activeTab !== 'group' && activeTab !== 'memories' ? state.members[activeTab] : null;
   const activeMemberStats = useMemo(
     () => (activeMember ? computeMemberStats(activeMember) : null),
     [activeMember]
@@ -290,7 +293,7 @@ export function App() {
               type="button"
               onClick={() =>
                 setWrappedTarget(
-                  activeTab === 'group'
+                  activeTab === 'group' || activeTab === 'memories'
                     ? { type: 'group' }
                     : { type: 'member', memberId: activeTab }
                 )
@@ -361,11 +364,26 @@ export function App() {
               <LayoutGrid className="h-4 w-4" />
               <span className="font-display font-bold">Group Board</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('memories')}
+              className={`flex shrink-0 items-center gap-2 rounded-2xl border px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                activeTab === 'memories'
+                  ? 'border-white/30 bg-white text-[#08080A] shadow-lg'
+                  : 'border-white/[0.08] bg-[#111114] text-zinc-300 hover:border-white/20 hover:text-white'
+              }`}
+            >
+              <Film className="h-4 w-4" />
+              <span className="font-display font-bold">Memories Reel</span>
+            </button>
           </div>
         </div>
 
-        {/* Either Group Board OR Individual Member Tracker */}
-        {activeTab === 'group' ? (
+        {/* Group Board, Memories Reel, OR Individual Member Tracker */}
+        {activeTab === 'memories' ? (
+          <MemoriesReel />
+        ) : activeTab === 'group' ? (
           <GroupBoard
             state={state}
             onSelectMember={(id) => setActiveTab(id)}
@@ -597,7 +615,7 @@ export function App() {
         open={syncModalOpen}
         onClose={() => setSyncModalOpen(false)}
         state={state}
-        activeMemberId={activeTab === 'group' ? 'prakhar' : activeTab}
+        activeMemberId={activeTab === 'group' || activeTab === 'memories' ? 'prakhar' : activeTab}
         syncMode={syncMode}
         onMergeMember={handleMergeMember}
         onImportFullState={handleImportFullState}
