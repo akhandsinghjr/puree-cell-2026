@@ -4,10 +4,11 @@ import { MemberProfile, MemberReflection } from '../types';
 
 interface MemberReflectionsProps {
   member: MemberProfile;
+  year: number;
   onChange: (reflection: MemberReflection) => void;
 }
 
-export const MemberReflections: React.FC<MemberReflectionsProps> = ({ member, onChange }) => {
+export const MemberReflections: React.FC<MemberReflectionsProps> = ({ member, year, onChange }) => {
   const updateField = (key: keyof MemberReflection, value: string) => {
     onChange({ ...member.reflection, [key]: value });
   };
@@ -21,7 +22,7 @@ export const MemberReflections: React.FC<MemberReflectionsProps> = ({ member, on
             Year-End Wrapped Prompts
           </div>
           <h2 className="mt-1 font-display text-xl sm:text-2xl font-bold text-white">
-            {member.name}&rsquo;s 2026 Liner Notes
+            {member.name}&rsquo;s {year} Liner Notes
           </h2>
           <p className="mt-1 text-sm text-zinc-400">
             Fill these in — they show up directly on your personal &amp; group Wrapped slides.
@@ -32,7 +33,7 @@ export const MemberReflections: React.FC<MemberReflectionsProps> = ({ member, on
       <div className="grid gap-4 md:grid-cols-2">
         <div className="rounded-2xl border border-white/[0.06] bg-black/30 p-4">
           <label className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-300">
-            <Trophy className="h-3.5 w-3.5" /> Biggest W of 2026
+            <Trophy className="h-3.5 w-3.5" /> Biggest W of {year}
           </label>
           <textarea
             rows={2}
@@ -71,13 +72,13 @@ export const MemberReflections: React.FC<MemberReflectionsProps> = ({ member, on
 
         <div className="rounded-2xl border border-white/[0.06] bg-black/30 p-4">
           <label className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-300">
-            <Quote className="h-3.5 w-3.5" /> Message to Puree Cell for 2027
+            <Quote className="h-3.5 w-3.5" /> Message to Puree Cell for {year + 1}
           </label>
           <textarea
             rows={2}
             value={member.reflection.messageFor2027}
             onChange={(e) => updateField('messageFor2027', e.target.value)}
-            placeholder="One line for the boys heading into 2027..."
+            placeholder={`One line for the boys heading into ${year + 1}...`}
             className="w-full resize-none rounded-xl border border-white/10 bg-[#0A0A0C] px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 outline-none focus:border-sky-400/50"
           />
         </div>
@@ -85,7 +86,7 @@ export const MemberReflections: React.FC<MemberReflectionsProps> = ({ member, on
 
       <div className="mt-4 rounded-2xl border border-white/[0.06] bg-black/30 p-4">
         <label className="mb-2 block text-xs font-semibold uppercase tracking-wider text-zinc-400">
-          One-Word Vibe for Your 2026
+          One-Word Vibe for Your {year}
         </label>
         <input
           type="text"

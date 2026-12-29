@@ -38,7 +38,7 @@ export const GroupBoard: React.FC<GroupBoardProps> = ({
                 ))}
               </div>
               <div className="inline-flex items-center gap-2 rounded-full border border-[#FF3B5C]/30 bg-[#FF3B5C]/10 px-3 py-1 font-mono text-xs uppercase tracking-widest text-[#FF6B84]">
-                Puree Cell // 2026 Combined Scoreboard
+                Puree Cell // {state.year} Combined Scoreboard
               </div>
             </div>
             <h2 className="mt-3 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
@@ -147,6 +147,7 @@ export const GroupBoard: React.FC<GroupBoardProps> = ({
       </div>
 
       {/* Shared Quests Showdown */}
+      {group.sharedQuests.length > 0 && (
       <div className="rounded-3xl border border-white/[0.08] bg-[#111114] p-5 sm:p-7">
         <div className="mb-6 flex items-center justify-between gap-4">
           <div>
@@ -197,6 +198,7 @@ export const GroupBoard: React.FC<GroupBoardProps> = ({
           ))}
         </div>
       </div>
+      )}
 
       {/* Superlatives Preview */}
       <div className="rounded-3xl border border-white/[0.08] bg-[#111114] p-5 sm:p-7">

@@ -733,7 +733,24 @@ export const INITIAL_MEMBERS: Record<MemberId, MemberProfile> = {
   },
 };
 
-export function createInitialState(): AppState {
+export type AppYear = 2026 | 2027;
+
+export function createInitialState(year: AppYear = 2026): AppState {
+  if (year === 2027) {
+    const members2027 = structuredClone(INITIAL_MEMBERS);
+    for (const id of MEMBER_ORDER) {
+      members2027[id].resolutions = [];
+      members2027[id].tagline = `2027 New Year Resolutions · ${members2027[id].name}`;
+    }
+    return {
+      version: 1,
+      year: 2027,
+      groupName: 'Puree Cell Group',
+      updatedAt: new Date().toISOString(),
+      members: members2027,
+    };
+  }
+
   return {
     version: 1,
     year: 2026,

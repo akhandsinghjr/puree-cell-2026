@@ -1,15 +1,23 @@
 import { AppState, MemberId, MemberProfile } from '../types';
-import { createInitialState, MEMBER_ORDER } from '../data/initialData';
-
-const LOCAL_KEY = 'puree_cell_2026_state_v1';
+import { AppYear, createInitialState, MEMBER_ORDER } from '../data/initialData';
 
 // Optional direct client-side Upstash Redis (for static GitHub Pages deploys)
 const CLIENT_UPSTASH_URL = (import.meta.env.VITE_UPSTASH_REDIS_REST_URL || '').replace(/\/+$/, '');
 const CLIENT_UPSTASH_TOKEN = import.meta.env.VITE_UPSTASH_REDIS_REST_TOKEN || '';
-const CLIENT_UPSTASH_KEY = import.meta.env.VITE_UPSTASH_REDIS_KEY || 'puree_cell_2026:members';
 const HAS_CLIENT_UPSTASH = Boolean(CLIENT_UPSTASH_URL && CLIENT_UPSTASH_TOKEN);
 
 export type SyncMode = 'cloud-server' | 'cloud-direct' | 'server' | 'local';
+
+function getLocalKey(year: AppYear): string {
+  return year === 2026 ? 'puree_cell_2026_state_v1' : `puree_cell_${year}_state_v1`;
+}
+
+function getRedisHashKey(year: AppYear): string {
+  if (year === 2026) {
+    return import.meta.env.VITE_UPSTASH_REDIS_KEY || 'puree_cell_2026:members';
+  }
+  return `puree_cell_${year}:members`;
+}
 
 async function clientUpstashCommand(args: string[]) {
   const res = await fetch(CLIENT_UPSTASH_URL, {
@@ -24,8 +32,8 @@ async function clientUpstashCommand(args: string[]) {
   return res.json();
 }
 
-async function readStateFromClientUpstash(): Promise<Partial<AppState> | null> {
-  const { result } = await clientUpstashCommand(['HGETALL', CLIENT_UPSTASH_KEY]);
+async function readStateFromClientUpstash(year: AppYear): Promise<Partial<AppState> | null> {
+  const { result } = await clientUpstashCommand(['HGETALL', getRedisHashKey(year)]);
   if (!Array.isArray(result) || result.length === 0) return null;
   const members: Record<string, MemberProfile> = {};
   let updatedAt = new Date().toISOString();
@@ -46,13 +54,27 @@ async function readStateFromClientUpstash(): Promise<Partial<AppState> | null> {
   return { members: members as Record<MemberId, MemberProfile>, updatedAt };
 }
 
-export function mergeWithInitial(saved: Partial<AppState> | null): AppState {
-  const base = createInitialState();
+export function mergeWithInitial(saved: Partial<AppState> | null, year: AppYear = 2026): AppState {
+  const base = createInitialState(year);
   if (!saved || !saved.members) return base;
 
   for (const id of MEMBER_ORDER) {
     const incoming = saved.members[id];
     if (!incoming) continue;
+
+    if (year === 2027) {
+      // In 2027, all resolutions are user-created
+      base.members[id] = {
+        ...base.members[id],
+        resolutions: Array.isArray(incoming.resolutions) ? incoming.resolutions : [],
+        reflection: {
+          ...base.members[id].reflection,
+          ...(incoming.reflection || {}),
+        },
+        lastUpdated: incoming.lastUpdated,
+      };
+      continue;
+    }
 
     const incomingById = new Map((incoming.resolutions || []).map((r) => [r.id, r]));
     const mergedResolutions = base.members[id].resolutions.map((defRes) => {
@@ -96,10 +118,12 @@ export function mergeWithInitial(saved: Partial<AppState> | null): AppState {
   return base;
 }
 
-export async function loadInitialState(): Promise<{ state: AppState; mode: SyncMode }> {
+export async function loadInitialState(
+  year: AppYear = 2026
+): Promise<{ state: AppState; mode: SyncMode }> {
   // 1. Try Express backend first (Render / local server)
   try {
-    const res = await fetch('./api/state', {
+    const res = await fetch(`./api/state?year=${year}`, {
       headers: { Accept: 'application/json' },
     });
     if (res.ok) {
@@ -107,8 +131,8 @@ export async function loadInitialState(): Promise<{ state: AppState; mode: SyncM
       if (contentType.includes('application/json')) {
         const json = await res.json();
         if (json && json.ok) {
-          const merged = mergeWithInitial(json.data);
-          saveToLocal(merged);
+          const merged = mergeWithInitial(json.data, year);
+          saveToLocal(merged, year);
           return {
             state: merged,
             mode: json.storage === 'upstash-redis' ? 'cloud-server' : 'server',
@@ -123,9 +147,9 @@ export async function loadInitialState(): Promise<{ state: AppState; mode: SyncM
   // 2. Try direct Upstash Redis (for static GitHub Pages deploy with VITE_UPSTASH_* secrets)
   if (HAS_CLIENT_UPSTASH) {
     try {
-      const cloudData = await readStateFromClientUpstash();
-      const merged = mergeWithInitial(cloudData);
-      saveToLocal(merged);
+      const cloudData = await readStateFromClientUpstash(year);
+      const merged = mergeWithInitial(cloudData, year);
+      saveToLocal(merged, year);
       return { state: merged, mode: 'cloud-direct' };
     } catch {
       // Fallback to localStorage
@@ -134,21 +158,21 @@ export async function loadInitialState(): Promise<{ state: AppState; mode: SyncM
 
   // 3. Fallback to localStorage
   try {
-    const raw = localStorage.getItem(LOCAL_KEY);
+    const raw = localStorage.getItem(getLocalKey(year));
     if (raw) {
       const parsed = JSON.parse(raw);
-      return { state: mergeWithInitial(parsed), mode: 'local' };
+      return { state: mergeWithInitial(parsed, year), mode: 'local' };
     }
   } catch {
     // ignore corrupt local storage
   }
 
-  return { state: createInitialState(), mode: 'local' };
+  return { state: createInitialState(year), mode: 'local' };
 }
 
-export function saveToLocal(state: AppState) {
+export function saveToLocal(state: AppState, year: AppYear = 2026) {
   try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+    localStorage.setItem(getLocalKey(year), JSON.stringify(state));
   } catch {
     // quota exceeded or private browsing
   }
@@ -157,11 +181,12 @@ export function saveToLocal(state: AppState) {
 export async function saveMemberRemote(
   mode: SyncMode,
   memberId: MemberId,
-  member: MemberProfile
+  member: MemberProfile,
+  year: AppYear = 2026
 ): Promise<boolean> {
   if (mode === 'cloud-server' || mode === 'server') {
     try {
-      const res = await fetch(`./api/state/member/${memberId}`, {
+      const res = await fetch(`./api/state/member/${memberId}?year=${year}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(member),
@@ -177,7 +202,7 @@ export async function saveMemberRemote(
       const now = new Date().toISOString();
       await clientUpstashCommand([
         'HSET',
-        CLIENT_UPSTASH_KEY,
+        getRedisHashKey(year),
         memberId,
         JSON.stringify({ ...member, lastUpdated: now }),
         '__updatedAt',
@@ -192,10 +217,14 @@ export async function saveMemberRemote(
   return false;
 }
 
-export async function saveFullStateRemote(mode: SyncMode, state: AppState): Promise<boolean> {
+export async function saveFullStateRemote(
+  mode: SyncMode,
+  state: AppState,
+  year: AppYear = 2026
+): Promise<boolean> {
   if (mode === 'cloud-server' || mode === 'server') {
     try {
-      const res = await fetch('./api/state', {
+      const res = await fetch(`./api/state?year=${year}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(state),
@@ -209,7 +238,7 @@ export async function saveFullStateRemote(mode: SyncMode, state: AppState): Prom
   if (mode === 'cloud-direct' && HAS_CLIENT_UPSTASH) {
     try {
       const now = new Date().toISOString();
-      const args = ['HSET', CLIENT_UPSTASH_KEY, '__updatedAt', now];
+      const args = ['HSET', getRedisHashKey(year), '__updatedAt', now];
       for (const id of MEMBER_ORDER) {
         args.push(id, JSON.stringify(state.members[id]));
       }

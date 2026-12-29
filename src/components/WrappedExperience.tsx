@@ -115,8 +115,8 @@ export const WrappedExperience: React.FC<WrappedExperienceProps> = ({
       });
       const link = document.createElement('a');
       link.download = isGroup
-        ? 'puree-cell-2026-group-wrapped.png'
-        : `puree-cell-2026-${member!.id}-wrapped.png`;
+        ? `puree-cell-${state.year}-group-wrapped.png`
+        : `puree-cell-${state.year}-${member!.id}-wrapped.png`;
       link.href = dataUrl;
       link.click();
     } catch (err) {
@@ -201,7 +201,7 @@ export const WrappedExperience: React.FC<WrappedExperienceProps> = ({
               style={{ backgroundColor: accent, boxShadow: `0 0 12px ${accent}` }}
             />
             <span className="font-mono text-xs font-bold uppercase tracking-widest text-zinc-200">
-              {isGroup ? 'Puree Cell // Group Wrapped' : `${member!.name} // 2026 Wrapped`}
+              {isGroup ? `Puree Cell // ${state.year} Wrapped` : `${member!.name} // ${state.year} Wrapped`}
             </span>
           </div>
 
@@ -249,6 +249,7 @@ export const WrappedExperience: React.FC<WrappedExperienceProps> = ({
                   )
                 : renderMemberSlide(
                     slideIndex,
+                    state.year,
                     member!,
                     memberStats!,
                     posterRef,
@@ -331,6 +332,7 @@ export const WrappedExperience: React.FC<WrappedExperienceProps> = ({
 /* -------------------------------------------------------------------------- */
 function renderMemberSlide(
   index: number,
+  year: number,
   member: AppState['members'][MemberId],
   stats: ReturnType<typeof computeMemberStats>,
   posterRef: React.RefObject<HTMLDivElement | null>,
@@ -368,7 +370,7 @@ function renderMemberSlide(
               color: member.accent,
             }}
           >
-            <Sparkles className="h-3.5 w-3.5" /> Puree Cell Group · 2026 Edition
+            <Sparkles className="h-3.5 w-3.5" /> Puree Cell Group · {year} Edition
           </motion.div>
           <h1 className="mt-6 font-display text-5xl sm:text-7xl font-extrabold tracking-tight leading-[0.95]">
             {member.name}
@@ -390,7 +392,7 @@ function renderMemberSlide(
       return (
         <div className="text-center">
           <div className="font-mono text-xs uppercase tracking-widest text-zinc-400">
-            The 2026 Verdict
+            The {year} Verdict
           </div>
           <div
             className="mt-4 font-display text-7xl sm:text-9xl font-extrabold leading-none tracking-tighter"
@@ -701,7 +703,7 @@ function renderMemberSlide(
             />
             <div className="relative">
               <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-zinc-400">
-                <span>PUREE CELL // 2026</span>
+                <span>PUREE CELL // {year}</span>
                 <span style={{ color: member.accent }}>WRAPPED</span>
               </div>
 
@@ -778,7 +780,7 @@ function renderMemberSlide(
 
               <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3 font-mono text-[10px] uppercase tracking-widest text-zinc-500">
                 <span>{member.reflection.oneWordVibe || stats.archetype.badge}</span>
-                <span>PUREE CELL GROUP · 2026</span>
+                <span>PUREE CELL GROUP · {year}</span>
               </div>
             </div>
           </div>
@@ -833,7 +835,7 @@ function renderGroupSlide(
           </div>
           <h1 className="mt-6 font-display text-5xl sm:text-7xl font-extrabold leading-[0.95] tracking-tight">
             PUREE CELL
-            <span className="block text-[#FF3B5C]">2026 WRAPPED.</span>
+            <span className="block text-[#FF3B5C]">{state.year} WRAPPED.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-md text-base sm:text-lg text-zinc-300">
             Prakhar. Anirudh. Akash. Akhand.
@@ -1122,7 +1124,7 @@ function renderGroupSlide(
             <div className="relative">
               <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-zinc-400">
                 <span>PUREE CELL GROUP</span>
-                <span className="text-[#FF3B5C]">2026 WRAPPED</span>
+                <span className="text-[#FF3B5C]">{state.year} WRAPPED</span>
               </div>
 
               <div className="mt-4 flex items-end justify-between">
@@ -1183,7 +1185,7 @@ function renderGroupSlide(
 
               <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3 font-mono text-[10px] uppercase tracking-widest text-zinc-500">
                 <span>PRAKHAR · ANIRUDH · AKASH · AKHAND</span>
-                <span>2026</span>
+                <span>{state.year}</span>
               </div>
             </div>
           </div>

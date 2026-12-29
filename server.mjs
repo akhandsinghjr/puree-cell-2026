@@ -36,8 +36,23 @@ async function upstashCommand(commandArgs) {
   return res.json();
 }
 
-async function readStateFromUpstash() {
-  const { result } = await upstashCommand(['HGETALL', REDIS_HASH_KEY]);
+function getYear(req) {
+  return String(req.query?.year) === '2027' ? 2027 : 2026;
+}
+
+function getRedisKeyForYear(year) {
+  return year === 2027 ? 'puree_cell_2027:members' : REDIS_HASH_KEY;
+}
+
+function getDiskPathForYear(year) {
+  if (year === 2027) {
+    return path.join(path.dirname(DATA_PATH), 'state-2027.json');
+  }
+  return DATA_PATH;
+}
+
+async function readStateFromUpstash(year = 2026) {
+  const { result } = await upstashCommand(['HGETALL', getRedisKeyForYear(year)]);
   if (!Array.isArray(result) || result.length === 0) {
     return null;
   }
@@ -60,38 +75,38 @@ async function readStateFromUpstash() {
   return { members, updatedAt };
 }
 
-async function writeMemberToUpstash(memberId, memberPayload) {
+async function writeMemberToUpstash(memberId, memberPayload, year = 2026) {
   const now = new Date().toISOString();
   const enriched = { ...memberPayload, lastUpdated: now };
   await upstashCommand([
     'HSET',
-    REDIS_HASH_KEY,
+    getRedisKeyForYear(year),
     memberId,
     JSON.stringify(enriched),
     '__updatedAt',
     now,
   ]);
-  return readStateFromUpstash();
+  return readStateFromUpstash(year);
 }
 
-async function writeFullStateToUpstash(state) {
+async function writeFullStateToUpstash(state, year = 2026) {
   const now = new Date().toISOString();
-  const args = ['HSET', REDIS_HASH_KEY, '__updatedAt', now];
+  const args = ['HSET', getRedisKeyForYear(year), '__updatedAt', now];
   for (const [memberId, member] of Object.entries(state.members || {})) {
     args.push(memberId, JSON.stringify({ ...member, lastUpdated: member.lastUpdated || now }));
   }
   await upstashCommand(args);
-  return readStateFromUpstash();
+  return readStateFromUpstash(year);
 }
 
 /* --------------------------- Local Disk Helpers --------------------------- */
-async function ensureDataDir() {
-  await fs.mkdir(path.dirname(DATA_PATH), { recursive: true });
+async function ensureDataDir(filePath) {
+  await fs.mkdir(path.dirname(filePath), { recursive: true });
 }
 
-async function readStateFromDisk() {
+async function readStateFromDisk(year = 2026) {
   try {
-    const raw = await fs.readFile(DATA_PATH, 'utf-8');
+    const raw = await fs.readFile(getDiskPathForYear(year), 'utf-8');
     return JSON.parse(raw);
   } catch (err) {
     if (err && err.code === 'ENOENT') {
@@ -102,12 +117,13 @@ async function readStateFromDisk() {
 }
 
 let writeQueue = Promise.resolve();
-function writeStateToDiskAtomic(state) {
+function writeStateToDiskAtomic(state, year = 2026) {
+  const filePath = getDiskPathForYear(year);
   writeQueue = writeQueue.then(async () => {
-    await ensureDataDir();
-    const tmpPath = `${DATA_PATH}.tmp`;
+    await ensureDataDir(filePath);
+    const tmpPath = `${filePath}.tmp`;
     await fs.writeFile(tmpPath, JSON.stringify(state, null, 2), 'utf-8');
-    await fs.rename(tmpPath, DATA_PATH);
+    await fs.rename(tmpPath, filePath);
   });
   return writeQueue;
 }
@@ -121,9 +137,10 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-app.get('/api/state', async (_req, res) => {
+app.get('/api/state', async (req, res) => {
   try {
-    const data = USE_UPSTASH ? await readStateFromUpstash() : await readStateFromDisk();
+    const year = getYear(req);
+    const data = USE_UPSTASH ? await readStateFromUpstash(year) : await readStateFromDisk(year);
     res.json({
       ok: true,
       storage: USE_UPSTASH ? 'upstash-redis' : 'local-disk',
@@ -138,6 +155,7 @@ app.get('/api/state', async (_req, res) => {
 // Merge-safe per-member update so two friends editing at the same time never overwrite each other
 app.put('/api/state/member/:memberId', async (req, res) => {
   try {
+    const year = getYear(req);
     const { memberId } = req.params;
     const memberPayload = req.body;
     if (!memberPayload || typeof memberPayload !== 'object') {
@@ -145,11 +163,11 @@ app.put('/api/state/member/:memberId', async (req, res) => {
     }
 
     if (USE_UPSTASH) {
-      const data = await writeMemberToUpstash(memberId, memberPayload);
+      const data = await writeMemberToUpstash(memberId, memberPayload, year);
       return res.json({ ok: true, storage: 'upstash-redis', data });
     }
 
-    const existing = (await readStateFromDisk()) || {
+    const existing = (await readStateFromDisk(year)) || {
       members: {},
       updatedAt: new Date().toISOString(),
     };
@@ -159,7 +177,7 @@ app.put('/api/state/member/:memberId', async (req, res) => {
       lastUpdated: new Date().toISOString(),
     };
     existing.updatedAt = new Date().toISOString();
-    await writeStateToDiskAtomic(existing);
+    await writeStateToDiskAtomic(existing, year);
     res.json({ ok: true, storage: 'local-disk', data: existing });
   } catch (err) {
     console.error('Failed to update member:', err);
@@ -170,18 +188,19 @@ app.put('/api/state/member/:memberId', async (req, res) => {
 // Full state replace / import
 app.put('/api/state', async (req, res) => {
   try {
+    const year = getYear(req);
     const payload = req.body;
     if (!payload || typeof payload !== 'object' || !payload.members) {
       return res.status(400).json({ ok: false, error: 'Invalid state payload' });
     }
 
     if (USE_UPSTASH) {
-      const data = await writeFullStateToUpstash(payload);
+      const data = await writeFullStateToUpstash(payload, year);
       return res.json({ ok: true, storage: 'upstash-redis', data });
     }
 
     payload.updatedAt = new Date().toISOString();
-    await writeStateToDiskAtomic(payload);
+    await writeStateToDiskAtomic(payload, year);
     res.json({ ok: true, storage: 'local-disk', data: payload });
   } catch (err) {
     console.error('Failed to write full state:', err);

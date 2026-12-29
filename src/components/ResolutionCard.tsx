@@ -293,12 +293,12 @@ export const ResolutionCard: React.FC<ResolutionCardProps> = ({
             >
               {resolution.progress}%
             </span>
-            {resolution.isBonus && onDelete && (
+            {onDelete && (
               <button
                 type="button"
                 onClick={onDelete}
-                title="Remove bonus item"
-                className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-rose-500/10 hover:text-rose-400"
+                title="Remove resolution"
+                className="rounded-lg p-1.5 text-zinc-500 transition hover:bg-rose-500/10 hover:text-rose-400 cursor-pointer"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
