@@ -38,7 +38,7 @@ type ActiveTab = MemberId | 'group' | 'memories';
 const LOG_LABEL_OPTIONS = ['', 'Movie', 'Book', 'Manga', 'Anime', 'TV Series', 'Game'] as const;
 
 export function App() {
-  const [activeYear, setActiveYear] = useState<AppYear>(2026);
+  const [activeYear, setActiveYear] = useState<AppYear>(2027);
   const [stateByYear, setStateByYear] = useState<Record<AppYear, AppState>>(() => ({
     2026: createInitialState(2026),
     2027: createInitialState(2027),
@@ -431,21 +431,23 @@ export function App() {
               <span className="hidden sm:inline">Sync / Share</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() =>
-                setWrappedTarget(
-                  activeTab === 'group' || activeTab === 'memories'
-                    ? { type: 'group' }
-                    : { type: 'member', memberId: activeTab }
-                )
-              }
-              className="inline-flex h-9 items-center gap-1.5 sm:gap-2 rounded-xl bg-[#FF3B5C] px-3 sm:px-3.5 font-display text-xs sm:text-sm font-bold text-white shadow-lg shadow-[#FF3B5C]/20 transition hover:bg-[#FF2449] cursor-pointer"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              <span className="sm:hidden">Wrapped</span>
-              <span className="hidden sm:inline">{activeYear} Wrapped</span>
-            </button>
+            {activeYear === 2026 && (
+              <button
+                type="button"
+                onClick={() =>
+                  setWrappedTarget(
+                    activeTab === 'group' || activeTab === 'memories'
+                      ? { type: 'group' }
+                      : { type: 'member', memberId: activeTab }
+                  )
+                }
+                className="inline-flex h-9 items-center gap-1.5 sm:gap-2 rounded-xl bg-[#FF3B5C] px-3 sm:px-3.5 font-display text-xs sm:text-sm font-bold text-white shadow-lg shadow-[#FF3B5C]/20 transition hover:bg-[#FF2449] cursor-pointer"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" />
+                <span className="sm:hidden">Wrapped</span>
+                <span className="hidden sm:inline">2026 Wrapped</span>
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -624,17 +626,19 @@ export function App() {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setWrappedTarget({ type: 'member', memberId: activeMember.id })
-                      }
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 sm:w-auto sm:py-4 font-display text-sm font-bold text-[#08080A] shadow-lg transition hover:scale-[1.02] hover:brightness-110 active:scale-[0.99] cursor-pointer"
-                      style={{ backgroundColor: activeMember.accent }}
-                    >
-                      <Play className="h-4 w-4 fill-current" />
-                      Play {activeMember.name}&rsquo;s {activeYear} Wrapped
-                    </button>
+                    {activeYear === 2026 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setWrappedTarget({ type: 'member', memberId: activeMember.id })
+                        }
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3.5 sm:w-auto sm:py-4 font-display text-sm font-bold text-[#08080A] shadow-lg transition hover:scale-[1.02] hover:brightness-110 active:scale-[0.99] cursor-pointer"
+                        style={{ backgroundColor: activeMember.accent }}
+                      >
+                        <Play className="h-4 w-4 fill-current" />
+                        Play {activeMember.name}&rsquo;s 2026 Wrapped
+                      </button>
+                    )}
                   </div>
                 </div>
               </section>
@@ -869,12 +873,14 @@ export function App() {
                 </div>
               )}
 
-              {/* Member Liner Notes / Reflections for Wrapped */}
-              <MemberReflections
-                member={activeMember}
-                year={activeYear}
-                onChange={(refl) => handleReflectionChange(activeMember.id, refl)}
-              />
+              {/* Member Liner Notes / Reflections for Wrapped (2026 year-end) */}
+              {activeYear === 2026 && (
+                <MemberReflections
+                  member={activeMember}
+                  year={activeYear}
+                  onChange={(refl) => handleReflectionChange(activeMember.id, refl)}
+                />
+              )}
             </div>
           )
         )}

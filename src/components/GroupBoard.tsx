@@ -49,14 +49,16 @@ export const GroupBoard: React.FC<GroupBoardProps> = ({
               {group.totalPivoted} plot twists, and {group.totalCooked} honestly cooked.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onOpenGroupWrapped}
-            className="inline-flex shrink-0 items-center justify-center gap-2.5 rounded-2xl bg-[#FF3B5C] px-6 py-4 font-display text-base font-bold text-white shadow-lg shadow-[#FF3B5C]/20 transition hover:scale-[1.02] hover:bg-[#FF2449] active:scale-[0.99] cursor-pointer"
-          >
-            <Play className="h-4 w-4 fill-current" />
-            Play Group Wrapped
-          </button>
+          {state.year === 2026 && (
+            <button
+              type="button"
+              onClick={onOpenGroupWrapped}
+              className="inline-flex shrink-0 items-center justify-center gap-2.5 rounded-2xl bg-[#FF3B5C] px-6 py-4 font-display text-base font-bold text-white shadow-lg shadow-[#FF3B5C]/20 transition hover:scale-[1.02] hover:bg-[#FF2449] active:scale-[0.99] cursor-pointer"
+            >
+              <Play className="h-4 w-4 fill-current" />
+              Play Group Wrapped
+            </button>
+          )}
         </div>
       </div>
 
@@ -133,14 +135,16 @@ export const GroupBoard: React.FC<GroupBoardProps> = ({
               >
                 Edit List <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => onOpenMemberWrapped(m.memberId)}
-                className="flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold text-[#08080A] transition hover:brightness-110 cursor-pointer"
-                style={{ backgroundColor: m.accent }}
-              >
-                <Play className="h-3 w-3 fill-current" /> Wrapped
-              </button>
+              {state.year === 2026 && (
+                <button
+                  type="button"
+                  onClick={() => onOpenMemberWrapped(m.memberId)}
+                  className="flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold text-[#08080A] transition hover:brightness-110 cursor-pointer"
+                  style={{ backgroundColor: m.accent }}
+                >
+                  <Play className="h-3 w-3 fill-current" /> Wrapped
+                </button>
+              )}
             </div>
           </div>
         ))}
