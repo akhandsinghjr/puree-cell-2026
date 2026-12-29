@@ -2,13 +2,15 @@ export type MemberId = 'prakhar' | 'anirudh' | 'akash' | 'akhand';
 
 export type ResolutionStatus = 'not_started' | 'in_progress' | 'completed' | 'pivoted' | 'cooked';
 
-export type Category =
+export type DefaultCategory =
   | 'Code & Craft'
   | 'Career & Money'
   | 'Fitness & Health'
   | 'Culture & Media'
   | 'Life & Social'
   | 'Side Quests';
+
+export type Category = DefaultCategory | (string & {});
 
 export type SharedQuestId =
   | 'codeforces'

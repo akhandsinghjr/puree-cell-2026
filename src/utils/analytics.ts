@@ -72,7 +72,11 @@ export function computeMemberStats(member: MemberProfile): MemberStats {
 
   const completionRate = total === 0 ? 0 : Math.round((completed / total) * 100);
 
-  const categoryBreakdown = ALL_CATEGORIES.map((category) => {
+  const uniqueCategories: Category[] = Array.from(
+    new Set([...ALL_CATEGORIES, ...resolutions.map((r) => r.category)])
+  );
+
+  const categoryBreakdown = uniqueCategories.map((category) => {
     const items = resolutions.filter((r) => r.category === category);
     const catCompleted = items.filter((r) => r.status === 'completed').length;
     const avgProgress =

@@ -29,6 +29,7 @@ import { ResolutionCard } from './components/ResolutionCard';
 import { MemberReflections } from './components/MemberReflections';
 import { GroupBoard } from './components/GroupBoard';
 import { MemoriesReel } from './components/MemoriesReel';
+import { DarkDropdown } from './components/DarkDropdown';
 import { SyncModal } from './components/SyncModal';
 import { WrappedExperience, WrappedTarget } from './components/WrappedExperience';
 
@@ -287,6 +288,37 @@ export function App() {
       (r) => r.status !== 'completed' && !existingTitles.has(r.title.trim().toLowerCase())
     );
   }, [activeYear, activeMember, stateByYear]);
+
+  // Dynamic categories list = defaults + any custom tags created by this member
+  const memberCategories = useMemo(() => {
+    const custom = activeMember
+      ? activeMember.resolutions.map((r) => r.category).filter(Boolean)
+      : [];
+    const extra = [new2027Category, bonusCategory].filter(Boolean);
+    return Array.from(new Set([...ALL_CATEGORIES, ...custom, ...extra]));
+  }, [activeMember, new2027Category, bonusCategory]);
+
+  const categoryDropdownOptions = useMemo(
+    () => memberCategories.map((c) => ({ value: c, label: c })),
+    [memberCategories]
+  );
+
+  const logDropdownOptions = useMemo(() => {
+    const base = [
+      { value: '', label: 'No title log' },
+      ...LOG_LABEL_OPTIONS.filter(Boolean).map((lbl) => ({
+        value: lbl,
+        label: `Log ${lbl} titles`,
+      })),
+    ];
+    if (
+      new2027LogLabel &&
+      !base.some((o) => o.value.toLowerCase() === new2027LogLabel.toLowerCase())
+    ) {
+      base.push({ value: new2027LogLabel, label: `Log ${new2027LogLabel} titles` });
+    }
+    return base;
+  }, [new2027LogLabel]);
 
   const filteredResolutions = useMemo(() => {
     if (!activeMember) return [];
@@ -637,17 +669,15 @@ export function App() {
                         placeholder={`What's ${activeMember.name} locking in for 2027? (e.g. "50 movies", "1900 CF", "Japan trip")`}
                         className="flex-1 rounded-xl border border-white/10 bg-black/50 px-4 py-3 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-white/30"
                       />
-                      <select
+                      <DarkDropdown
                         value={new2027Category}
-                        onChange={(e) => setNew2027Category(e.target.value as Category)}
-                        className="rounded-xl border border-white/10 bg-black/50 px-3.5 py-3 text-xs font-medium text-zinc-200 outline-none"
-                      >
-                        {ALL_CATEGORIES.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
+                        options={categoryDropdownOptions}
+                        onChange={(val) => setNew2027Category(val)}
+                        accent={activeMember.accent}
+                        allowCustom
+                        customPlaceholder="Add custom tag..."
+                        className="w-full md:w-52"
+                      />
                     </div>
 
                     <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -674,18 +704,15 @@ export function App() {
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <select
+                        <DarkDropdown
                           value={new2027LogLabel}
-                          onChange={(e) => setNew2027LogLabel(e.target.value)}
-                          className="flex-1 sm:flex-none rounded-xl border border-white/10 bg-black/40 px-3 py-2.5 text-xs text-zinc-300 outline-none"
-                        >
-                          <option value="">No title log</option>
-                          {LOG_LABEL_OPTIONS.filter(Boolean).map((lbl) => (
-                            <option key={lbl} value={lbl}>
-                              Log {lbl} titles
-                            </option>
-                          ))}
-                        </select>
+                          options={logDropdownOptions}
+                          onChange={(val) => setNew2027LogLabel(val)}
+                          accent={activeMember.accent}
+                          allowCustom
+                          customPlaceholder="Custom log (e.g. Paper)..."
+                          className="flex-1 sm:w-44 sm:flex-none"
+                        />
 
                         <button
                           type="submit"
@@ -738,7 +765,7 @@ export function App() {
               {/* Filter Bar + Add Bonus W (for 2026) */}
               <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
                 <div className="no-scrollbar -mx-3.5 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-3.5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-                  {(['All', ...ALL_CATEGORIES] as const).map((cat) => {
+                  {(['All', ...memberCategories] as const).map((cat) => {
                     const active = selectedCategory === cat;
                     return (
                       <button
@@ -796,17 +823,15 @@ export function App() {
                       placeholder="Something awesome you did in 2026 that wasn't even on the doc..."
                       className="flex-1 rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 outline-none focus:border-white/30"
                     />
-                    <select
+                    <DarkDropdown
                       value={bonusCategory}
-                      onChange={(e) => setBonusCategory(e.target.value as Category)}
-                      className="rounded-xl border border-white/10 bg-black/50 px-3 py-2.5 text-xs text-zinc-200 outline-none"
-                    >
-                      {ALL_CATEGORIES.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
+                      options={categoryDropdownOptions}
+                      onChange={(val) => setBonusCategory(val)}
+                      accent={activeMember.accent}
+                      allowCustom
+                      customPlaceholder="Add custom tag..."
+                      className="w-full sm:w-48"
+                    />
                     <button
                       type="button"
                       onClick={() => handleAddBonus(activeMember.id)}
