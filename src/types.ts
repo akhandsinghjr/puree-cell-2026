@@ -78,6 +78,17 @@ export interface Resolution2027 {
   createdAt: string;
 }
 
+export interface TimeCapsulePhoto {
+  dataUrl: string;
+  caption?: string;
+  uploadedAt: string;
+}
+
+export interface MemberTimeCapsule {
+  jan1?: TimeCapsulePhoto;
+  dec27?: TimeCapsulePhoto;
+}
+
 export interface MemberProfile {
   id: MemberId;
   name: string;
@@ -89,6 +100,7 @@ export interface MemberProfile {
   accentBg: string;
   resolutions: Resolution[];
   resolutions2027?: Resolution2027[];
+  timeCapsule?: MemberTimeCapsule;
   reflection: MemberReflection;
   lastUpdated?: string;
 }

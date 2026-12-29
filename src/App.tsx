@@ -14,7 +14,7 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react';
-import { AppState, Category, MemberId, MemberReflection, Resolution } from './types';
+import { AppState, Category, MemberId, MemberReflection, MemberTimeCapsule, Resolution } from './types';
 import { AppYear, createInitialState, MEMBER_ORDER } from './data/initialData';
 import { ALL_CATEGORIES, computeGroupStats, computeMemberStats } from './utils/analytics';
 import {
@@ -27,6 +27,7 @@ import {
 } from './utils/storage';
 import { ResolutionCard } from './components/ResolutionCard';
 import { MemberReflections } from './components/MemberReflections';
+import { TimeCapsulePhotos } from './components/TimeCapsulePhotos';
 import { GroupBoard } from './components/GroupBoard';
 import { MemoriesReel } from './components/MemoriesReel';
 import { DarkDropdown } from './components/DarkDropdown';
@@ -148,6 +149,13 @@ export function App() {
     updateYearState(activeYear, memberId, (member) => ({
       ...member,
       reflection,
+    }));
+  };
+
+  const handleTimeCapsuleChange = (memberId: MemberId, timeCapsule: MemberTimeCapsule) => {
+    updateYearState(activeYear, memberId, (member) => ({
+      ...member,
+      timeCapsule,
     }));
   };
 
@@ -872,6 +880,13 @@ export function App() {
                     : 'No resolutions match that filter.'}
                 </div>
               )}
+
+              {/* Jan 1 vs Dec 27 Photo Time Capsule */}
+              <TimeCapsulePhotos
+                member={activeMember}
+                year={activeYear}
+                onChange={(capsule) => handleTimeCapsuleChange(activeMember.id, capsule)}
+              />
 
               {/* Member Liner Notes / Reflections for Wrapped (2026 year-end) */}
               {activeYear === 2026 && (

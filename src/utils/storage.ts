@@ -67,6 +67,7 @@ export function mergeWithInitial(saved: Partial<AppState> | null, year: AppYear 
       base.members[id] = {
         ...base.members[id],
         resolutions: Array.isArray(incoming.resolutions) ? incoming.resolutions : [],
+        timeCapsule: incoming.timeCapsule || undefined,
         reflection: {
           ...base.members[id].reflection,
           ...(incoming.reflection || {}),
@@ -106,6 +107,7 @@ export function mergeWithInitial(saved: Partial<AppState> | null, year: AppYear 
       ...base.members[id],
       resolutions: [...mergedResolutions, ...bonusResolutions],
       resolutions2027: Array.isArray(incoming.resolutions2027) ? incoming.resolutions2027 : [],
+      timeCapsule: incoming.timeCapsule || undefined,
       reflection: {
         ...base.members[id].reflection,
         ...(incoming.reflection || {}),

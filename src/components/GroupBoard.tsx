@@ -1,6 +1,7 @@
 import React from 'react';
-import { ArrowUpRight, Play, Swords, Trophy } from 'lucide-react';
+import { ArrowUpRight, Camera, Play, Swords, Trophy } from 'lucide-react';
 import { AppState, MemberId } from '../types';
+import { MEMBER_ORDER } from '../data/initialData';
 import { computeGroupStats } from '../utils/analytics';
 
 interface GroupBoardProps {
@@ -202,6 +203,69 @@ export const GroupBoard: React.FC<GroupBoardProps> = ({
           ))}
         </div>
       </div>
+      )}
+
+      {/* Squad Time Capsule (Jan 1 vs Dec 27) when anyone has uploaded a photo */}
+      {MEMBER_ORDER.some(
+        (id) => state.members[id].timeCapsule?.jan1 || state.members[id].timeCapsule?.dec27
+      ) && (
+        <div className="rounded-3xl border border-white/[0.08] bg-[#111114] p-5 sm:p-7">
+          <div className="mb-5 flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-zinc-400">
+            <Camera className="h-3.5 w-3.5 text-[#B8FF3B]" />
+            {state.year} Squad Time Capsule · Jan 1 vs Dec 27
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {MEMBER_ORDER.map((id) => {
+              const m = state.members[id];
+              const tc = m.timeCapsule;
+              if (!tc?.jan1 && !tc?.dec27) return null;
+              return (
+                <div
+                  key={id}
+                  className="rounded-2xl border border-white/[0.06] bg-black/35 p-4"
+                >
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="font-display text-base font-bold" style={{ color: m.accent }}>
+                      {m.name}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onSelectMember(id)}
+                      className="font-mono text-[11px] text-zinc-400 hover:text-white cursor-pointer"
+                    >
+                      Open page →
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {(['jan1', 'dec27'] as const).map((slot) => {
+                      const p = tc[slot];
+                      return (
+                        <div key={slot} className="space-y-1">
+                          <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                            {slot === 'jan1' ? `Jan 1, ${state.year}` : `Dec 27, ${state.year}`}
+                          </div>
+                          {p ? (
+                            <div className="aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-black">
+                              <img
+                                src={p.dataUrl}
+                                alt={`${m.name} ${slot}`}
+                                className="h-full w-full object-cover"
+                              />
+                            </div>
+                          ) : (
+                            <div className="flex aspect-[4/3] items-center justify-center rounded-xl border border-dashed border-white/10 bg-white/[0.02] font-mono text-[10px] text-zinc-600">
+                              Waiting...
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       )}
 
       {/* Superlatives Preview */}
