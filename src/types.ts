@@ -66,6 +66,16 @@ export interface MemberReflection {
   favoriteMemory: string;
 }
 
+export interface Resolution2027 {
+  id: string;
+  title: string;
+  category: Category;
+  target?: string;
+  note?: string;
+  carriedFrom2026?: boolean;
+  createdAt: string;
+}
+
 export interface MemberProfile {
   id: MemberId;
   name: string;
@@ -76,6 +86,7 @@ export interface MemberProfile {
   accentMuted: string;
   accentBg: string;
   resolutions: Resolution[];
+  resolutions2027?: Resolution2027[];
   reflection: MemberReflection;
   lastUpdated?: string;
 }

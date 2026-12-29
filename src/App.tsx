@@ -7,11 +7,12 @@ import {
   Play,
   Plus,
   RefreshCw,
+  Rocket,
   Search,
   Share2,
   Sparkles,
 } from 'lucide-react';
-import { AppState, Category, MemberId, MemberReflection, Resolution } from './types';
+import { AppState, Category, MemberId, MemberReflection, Resolution, Resolution2027 } from './types';
 import { createInitialState, MEMBER_ORDER } from './data/initialData';
 import { ALL_CATEGORIES, computeGroupStats, computeMemberStats } from './utils/analytics';
 import {
@@ -26,10 +27,11 @@ import { ResolutionCard } from './components/ResolutionCard';
 import { MemberReflections } from './components/MemberReflections';
 import { GroupBoard } from './components/GroupBoard';
 import { MemoriesReel } from './components/MemoriesReel';
+import { Resolutions2027 } from './components/Resolutions2027';
 import { SyncModal } from './components/SyncModal';
 import { WrappedExperience, WrappedTarget } from './components/WrappedExperience';
 
-type ActiveTab = MemberId | 'group' | 'memories';
+type ActiveTab = MemberId | 'group' | 'memories' | '2027';
 
 export function App() {
   const [state, setState] = useState<AppState>(() => createInitialState());
@@ -171,6 +173,42 @@ export function App() {
     });
   };
 
+  const handleAdd2027 = (memberId: MemberId, item: Resolution2027) => {
+    setState((prev) => {
+      const existing = prev.members[memberId].resolutions2027 || [];
+      const nextMember = {
+        ...prev.members[memberId],
+        lastUpdated: new Date().toISOString(),
+        resolutions2027: [item, ...existing],
+      };
+      const nextState: AppState = {
+        ...prev,
+        updatedAt: new Date().toISOString(),
+        members: { ...prev.members, [memberId]: nextMember },
+      };
+      persistMemberUpdate(nextState, memberId);
+      return nextState;
+    });
+  };
+
+  const handleDelete2027 = (memberId: MemberId, itemId: string) => {
+    setState((prev) => {
+      const existing = prev.members[memberId].resolutions2027 || [];
+      const nextMember = {
+        ...prev.members[memberId],
+        lastUpdated: new Date().toISOString(),
+        resolutions2027: existing.filter((r) => r.id !== itemId),
+      };
+      const nextState: AppState = {
+        ...prev,
+        updatedAt: new Date().toISOString(),
+        members: { ...prev.members, [memberId]: nextMember },
+      };
+      persistMemberUpdate(nextState, memberId);
+      return nextState;
+    });
+  };
+
   const handleMergeMember = (memberId: MemberId, incomingMember: AppState['members'][MemberId]) => {
     setState((prev) => {
       const merged = mergeWithInitial({
@@ -196,7 +234,9 @@ export function App() {
 
   const groupStats = useMemo(() => computeGroupStats(state), [state]);
   const activeMember =
-    activeTab !== 'group' && activeTab !== 'memories' ? state.members[activeTab] : null;
+    activeTab !== 'group' && activeTab !== 'memories' && activeTab !== '2027'
+      ? state.members[activeTab]
+      : null;
   const activeMemberStats = useMemo(
     () => (activeMember ? computeMemberStats(activeMember) : null),
     [activeMember]
@@ -293,7 +333,7 @@ export function App() {
               type="button"
               onClick={() =>
                 setWrappedTarget(
-                  activeTab === 'group' || activeTab === 'memories'
+                  activeTab === 'group' || activeTab === 'memories' || activeTab === '2027'
                     ? { type: 'group' }
                     : { type: 'member', memberId: activeTab }
                 )
@@ -377,11 +417,30 @@ export function App() {
               <Film className="h-4 w-4" />
               <span className="font-display font-bold">Memories Reel</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('2027')}
+              className={`flex shrink-0 items-center gap-2 rounded-2xl border px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                activeTab === '2027'
+                  ? 'border-transparent bg-[#B8FF3B] text-[#08080A] shadow-lg shadow-[#B8FF3B]/20'
+                  : 'border-[#B8FF3B]/25 bg-[#111114] text-[#D9FF8C] hover:border-[#B8FF3B]/50 hover:text-white'
+              }`}
+            >
+              <Rocket className="h-4 w-4" />
+              <span className="font-display font-bold">2027 Goals</span>
+            </button>
           </div>
         </div>
 
-        {/* Group Board, Memories Reel, OR Individual Member Tracker */}
-        {activeTab === 'memories' ? (
+        {/* Group Board, Memories Reel, 2027 Goals, OR Individual Member Tracker */}
+        {activeTab === '2027' ? (
+          <Resolutions2027
+            state={state}
+            onAdd2027={handleAdd2027}
+            onDelete2027={handleDelete2027}
+          />
+        ) : activeTab === 'memories' ? (
           <MemoriesReel />
         ) : activeTab === 'group' ? (
           <GroupBoard
@@ -615,7 +674,11 @@ export function App() {
         open={syncModalOpen}
         onClose={() => setSyncModalOpen(false)}
         state={state}
-        activeMemberId={activeTab === 'group' || activeTab === 'memories' ? 'prakhar' : activeTab}
+        activeMemberId={
+          activeTab === 'group' || activeTab === 'memories' || activeTab === '2027'
+            ? 'prakhar'
+            : activeTab
+        }
         syncMode={syncMode}
         onMergeMember={handleMergeMember}
         onImportFullState={handleImportFullState}
